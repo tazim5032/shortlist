@@ -14,7 +14,7 @@
   var byId = {}; STATUSES.forEach(function (s) { byId[s.id] = s; });
   var ACTIVE = ['wishlist', 'applied', 'interview'];
 
-  // First-run sample data: made-up examples. Delete them, or use Import to load your own export.
+  // First-run sample data: made-up examples. Delete them, or use Restore to load your own backup.
   var SEED = [
     { company: 'Example Labs', role: 'Product Manager', location: 'Remote', source: 'LinkedIn Easy Apply',
       link: 'https://example.com/jobs/1', applied: '2026-12-20', status: 'applied', followUp: '2027-01-03',
@@ -30,7 +30,7 @@
   var $ = function (s) { return document.querySelector(s); };
   function pref(k, d) { try { return localStorage.getItem('shortlist.' + k) || d; } catch (e) { return d; } }
   function setPref(k, v) { try { localStorage.setItem('shortlist.' + k, v); } catch (e) {} }
-  var state = { items: load(), filter: 'all', q: '', view: pref('view', 'list'), open: {}, showAllTodo: false, goal: +pref('goal', 10) || 10, sort: pref('sort', 'new'), work: 'all', showInsights: pref('insights', '1') === '1' };
+  var state = { items: load(), filter: 'all', q: '', view: pref('view', 'list'), open: {}, showAllTodo: false, goal: +pref('goal', 10) || 10, sort: pref('sort', 'new'), work: 'all', showInsights: pref('insights', '0') === '1' };
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
@@ -51,7 +51,7 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function safeUrl(u) { return /^https?:\/\//i.test(u || '') ? u : ''; }
   function daysUntil(iso) { return Math.round((new Date(iso + 'T00:00:00') - new Date(todayISO() + 'T00:00:00')) / 864e5); }
-  function rel(iso) { var d = daysUntil(iso); return d === 0 ? 'today' : d === -1 ? 'yesterday' : d === 1 ? 'tomorrow' : d < 0 ? (-d) + 'd ago' : 'in ' + d + 'd'; }
+  function rel(iso) { var d = daysUntil(iso); return d === 0 ? 'today' : d === -1 ? 'yesterday' : d === 1 ? 'tomorrow' : d < 0 ? (-d) + (d === -1 ? ' day' : ' days') + ' ago' : 'in ' + d + ' days'; }
   function when(d) { return d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : d === -1 ? 'Yesterday' : d > 0 ? 'In ' + d + ' days' : Math.abs(d) + ' days ago'; }
   function time12(t) { if (!t) return ''; var p = t.split(':'), h = +p[0]; return (h % 12 || 12) + ':' + p[1] + (h < 12 ? ' AM' : ' PM'); }
   function find(id) { return state.items.find(function (i) { return i.id === id; }); }
@@ -112,13 +112,13 @@
         out.push({ i: i, kind: 'apply', rank: 5, c: 'var(--s-wish)', k: 'To apply', h: i.role, p: i.company + (i.location ? ' · ' + i.location : '') });
     });
     var le = pref('lastExport', ''), stale = !le || -daysUntil(le) >= 7;
-    if (state.items.length >= 3 && stale) out.push({ i: { id: '_backup' }, kind: 'backup', rank: 6, c: 'var(--accent)', k: 'Backup', h: le ? 'Last backup ' + rel(le) : 'You have never backed up', p: 'Your data lives only in this browser. Export a copy so you never lose it.' });
+    if (state.items.length >= 3 && stale) out.push({ i: { id: '_backup' }, kind: 'backup', rank: 6, c: 'var(--accent)', k: 'Backup', h: le ? 'Last backup ' + rel(le) : 'You have never backed up', p: 'Your jobs are saved only in this browser. Back up a copy so you never lose them.' });
     return out.sort(function (a, b) { return a.rank - b.rank; });
   }
   function renderTodo() {
     var everything = todoItems(), bk = everything.filter(function (t) { return t.kind === 'backup'; })[0];
     var all = everything.filter(function (t) { return t.kind !== 'backup'; }), list = state.showAllTodo ? all : all.slice(0, 6);
-    var bar = bk ? '<div class="backupbar"><span>💾 <b>' + esc(bk.h) + '.</b> Your data lives only in this browser.</span><button class="btn sm primary" data-export type="button">Export backup</button></div>' : '';
+    var bar = bk ? '<div class="backupbar"><span>💾 <b>' + esc(bk.h) + '.</b> Your jobs are saved only in this browser.</span><button class="btn sm primary" data-export type="button">Back up now</button></div>' : '';
     if (!all.length) { $('#todo').innerHTML = '<div class="sec-h"><h2>Needs you</h2></div><div class="allclear"><span>✅</span><span><b>Nothing waiting on you.</b> Follow-ups and interviews will show up here.</span></div>' + bar; return; }
     $('#todo').innerHTML = '<div class="sec-h"><h2>Needs you</h2><small>' + all.length + ' item' + (all.length > 1 ? 's' : '') + '</small>' +
       (all.length > 6 ? '<button class="more" id="todo-more" type="button">' + (state.showAllTodo ? 'Show less' : 'Show all ' + all.length) + '</button>' : '') + '</div>' +
@@ -126,7 +126,7 @@
         var url = safeUrl(t.kind === 'event' ? t.i.eventPlace : t.i.link), acts = '';
         if (t.kind === 'action') acts = '<button class="btn sm hot" data-done="' + t.i.id + '" type="button">✓ Done</button>' + (url ? '<a class="btn sm" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">Open ↗</a>' : '');
         else if (t.kind === 'apply') acts = (url ? '<a class="btn sm primary" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">Apply ↗</a>' : '') + '<button class="btn sm" data-applied="' + t.i.id + '" type="button">Mark applied</button>';
-        else if (t.kind === 'backup') acts = '<button class="btn sm primary" data-export type="button">Export backup</button>';
+        else if (t.kind === 'backup') acts = '<button class="btn sm primary" data-export type="button">Back up now</button>';
         else if (t.kind === 'follow') acts = '<button class="btn sm" data-snooze="' + t.i.id + '" type="button">Followed up</button><button class="btn sm ghost" data-open="' + t.i.id + '" type="button">Details</button>';
         else acts = (url ? '<a class="btn sm primary" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">Join ↗</a>' : '') + '<button class="btn sm ghost" data-open="' + t.i.id + '" type="button">Details</button>';
         return '<article class="task rise' + (t.rank <= 1 ? ' urgent' : '') + '" style="--c:' + t.c + ';--d:' + Math.min(n, 6) * 50 + 'ms"><span class="k">' + esc(t.k) + '</span><h4>' + esc(t.h) + '</h4>' + (t.p ? '<p>' + esc(t.p) + '</p>' : '') + '<div class="acts">' + acts + '</div></article>';
@@ -197,19 +197,19 @@
     var due = i.followUp && daysUntil(i.followUp) <= 0 && ['applied', 'interview'].indexOf(i.status) > -1;
     var ev = i.eventDate && daysUntil(i.eventDate) >= 0;
     var chips = [
-      i.nextAction && ACTIVE.indexOf(i.status) > -1 ? '<span class="chip act">→ ' + esc(i.nextAction) + '</span>' : '',
       ev ? '<span class="chip ev">' + esc(i.eventType || 'Event') + ' ' + fmt(i.eventDate, true) + '</span>' : '',
       workType(i.location) ? '<span class="chip">' + workType(i.location) + '</span>' : '',
-      i.salary ? '<span class="chip pay">' + esc(i.salary.length > 26 ? i.salary.slice(0, 24) + '…' : i.salary) + '</span>' : '',
-      srcShort(i.source) ? '<span class="chip">' + esc(srcShort(i.source)) + '</span>' : ''
+      i.salary ? '<span class="chip pay">' + esc(i.salary.length > 22 ? i.salary.slice(0, 20) + '…' : i.salary) + '</span>' : ''
     ].join('');
-    var whenHtml = i.applied && i.status !== 'wishlist' ? '<b>' + rel(i.applied).replace(/^./, function (x) { return x.toUpperCase(); }) + '</b>' + fmt(i.applied) : '<b>Not applied</b>';
-    if (i.followUp && ['applied', 'interview'].indexOf(i.status) > -1) whenHtml += '<br><span class="' + (due ? 'due' : '') + '">Follow up ' + rel(i.followUp) + '</span>';
+    // The to-do gets its own line under the job so it is easy to read and never runs off the row.
+    var todo = i.nextAction && ACTIVE.indexOf(i.status) > -1 ? '<p class="todo-line" title="' + esc(i.nextAction) + '"><b>To do:</b> ' + esc(i.nextAction) + '</p>' : '';
+    var whenHtml = i.applied && i.status !== 'wishlist' ? '<b>Applied ' + rel(i.applied) + '</b>' : '<b>Not applied yet</b>';
+    if (i.followUp && ['applied', 'interview'].indexOf(i.status) > -1) whenHtml += '<span class="' + (due ? 'due' : '') + '">' + (due ? 'Follow up now' : 'Follow up ' + rel(i.followUp)) + '</span>';
     var hist = (i.history || []).map(function (h) { var hs = byId[h.status] || {}; return '<i style="--c:' + hs.color + '">' + esc(hs.label || h.status) + '</i> ' + fmt(h.date); }).join(' <span aria-hidden="true">›</span> ');
     return '<div class="row' + (open ? ' open' : '') + '" data-id="' + i.id + '">' +
       '<div class="row-main rise" style="--d:' + Math.min(n, 10) * 30 + 'ms" data-act="toggle">' +
         '<div class="av" style="--h:' + hue(i.company) + '" aria-hidden="true">' + esc(initials(i.company)) + '</div>' +
-        '<div class="who"><h3>' + esc(i.role) + '</h3><div class="co"><strong>' + esc(i.company) + '</strong>' + chips + '</div></div>' +
+        '<div class="who"><h3>' + esc(i.role) + '</h3><div class="co"><strong>' + esc(i.company) + '</strong>' + chips + '</div>' + todo + '</div>' +
         '<div class="right"><div class="when">' + whenHtml + '</div>' +
           '<label class="status" style="--c:' + s.color + '" data-stop><i class="dot"></i><select data-act="status" aria-label="Status for ' + esc(i.role) + '">' + opts(i.status) + '</select></label>' +
           '<span class="chev" aria-hidden="true"></span></div>' +
@@ -433,8 +433,8 @@
       state.items = items.filter(function (i) { return i && i.company && i.role; }).map(function (i) {
         return Object.assign({ id: uid(), status: 'applied', history: [] }, i, { status: byId[i.status] ? i.status : 'applied' });
       });
-      save(); render(); toast('Imported ' + state.items.length + ' applications', function () { restore(before); });
-    }).catch(function () { toast('That file is not a Shortlist export.'); });
+      save(); render(); toast('Restored ' + state.items.length + ' jobs from your backup', function () { restore(before); });
+    }).catch(function () { toast('That file is not a Shortlist backup.'); });
     e.target.value = '';
   });
   function themeNow() { return document.documentElement.dataset.theme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }
