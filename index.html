@@ -29,6 +29,16 @@
 <main class="wrap">
   <section class="hero" id="hero" aria-label="Overview"></section>
 
+  <form class="quick" id="quick" autocomplete="off" aria-label="Quick add">
+    <span class="q-plus" aria-hidden="true">+</span>
+    <input name="qlink" type="url" placeholder="Paste job link (optional)" aria-label="Job link">
+    <input name="qco" placeholder="Company" aria-label="Company" maxlength="120">
+    <input name="qrole" placeholder="Role" aria-label="Role" maxlength="160">
+    <select name="qstatus" aria-label="Status"><option value="applied">Applied</option><option value="wishlist">To apply</option></select>
+    <button class="btn primary" type="submit">Add</button>
+    <button class="q-more" id="quick-more" type="button">More details</button>
+  </form>
+
   <section class="todo" id="todo" aria-label="Needs you"></section>
 
   <section class="insights" id="insights" aria-label="Progress"></section>
@@ -38,9 +48,13 @@
       <button class="view" data-v="list" role="tab">List</button><button class="view" data-v="board" role="tab">Board</button><button class="view" data-v="timeline" role="tab">Timeline</button><button class="view" data-v="upcoming" role="tab">Upcoming<span class="badge" id="up-badge" hidden></span></button>
       <span class="view-ink" aria-hidden="true"></span>
     </div>
-    <input class="search" id="search" type="search" placeholder="Search company, role, notes…" aria-label="Search applications">
+    <div class="tools">
+      <input class="search" id="search" type="search" placeholder="Search company, role, notes…  ( / )" aria-label="Search applications">
+      <select class="sort" id="sort" aria-label="Sort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="follow">Follow-up soonest</option><option value="az">Company A–Z</option></select>
+    </div>
   </section>
-  <div class="tabs" id="tabs" role="tablist"></div>
+  <div class="filters"><div class="tabs" id="tabs" role="tablist"></div>
+    <div class="work" id="work" role="group" aria-label="Work type"><button type="button" data-w="all" aria-pressed="true">Any</button><button type="button" data-w="Remote" aria-pressed="false">Remote</button><button type="button" data-w="On-site" aria-pressed="false">On-site</button></div></div>
 
   <section class="list" id="list" aria-live="polite"></section>
   <section class="board" id="board" hidden></section>
@@ -59,16 +73,17 @@
     <div class="grid">
       <label>Company<input name="company" required maxlength="120"></label>
       <label>Role<input name="role" required maxlength="160"></label>
-      <label>Location<input name="location" maxlength="120" placeholder="Dhaka · On-site"></label>
-      <label>Source<input name="source" maxlength="60" placeholder="LinkedIn, Bdjobs, referral…"></label>
       <label class="full">Job circular link<input name="link" type="url" placeholder="https://"></label>
-      <label>Date applied<input name="applied" type="date"></label>
       <label>Status
         <select name="status" id="status-select"></select>
       </label>
+      <label>Date applied<input name="applied" type="date"></label>
+      <label class="full action-field">Your next action <span class="opt">optional · shows in "Needs you"</span><input name="nextAction" maxlength="160" placeholder="Take the AI interview, upload CV, reply to recruiter…"></label>
+      <details class="full more-fields" id="more-fields"><summary>More details <span class="opt">location, pay, follow-up, interview, notes</span></summary><div class="grid inner">
+      <label>Location<input name="location" maxlength="120" placeholder="Dhaka · On-site"></label>
+      <label>Source<input name="source" maxlength="60" placeholder="LinkedIn, Bdjobs, referral…"></label>
       <label>Salary<input name="salary" maxlength="80" placeholder="৳80k–120k / month"></label>
       <label>Follow up on<input name="followUp" type="date"></label>
-      <label class="full action-field">Your next action <span class="opt">shows in "Needs you" until you mark it done</span><input name="nextAction" maxlength="160" placeholder="Take the AI interview, upload CV, reply to recruiter…"></label>
       <fieldset class="full next">
         <legend>Exam or interview</legend>
         <label>Type<select name="eventType"><option value="">None</option><option>Written exam</option><option>MCQ test</option><option>Interview</option><option>Viva</option><option>Assessment</option><option>Other</option></select></label>
@@ -77,6 +92,7 @@
         <label>Place or link<input name="eventPlace" maxlength="200" placeholder="Venue, Zoom link…"></label>
       </fieldset>
       <label class="full">Notes<textarea name="notes" rows="3" maxlength="2000"></textarea></label>
+      </div></details>
     </div>
     <div class="form-actions">
       <button class="btn danger" id="del" type="button" hidden>Delete</button>
@@ -86,6 +102,8 @@
     </div>
   </form>
 </dialog>
+
+<button class="fab" id="fab" type="button" aria-label="Add application">+</button>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
