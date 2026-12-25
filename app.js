@@ -115,6 +115,37 @@
     if (state.items.length >= 3 && stale) out.push({ i: { id: '_backup' }, kind: 'backup', rank: 6, c: 'var(--accent)', k: 'Backup', h: le ? 'Last backup ' + rel(le) : 'You have never backed up', p: 'Your jobs are saved only in this browser. Back up a copy so you never lose them.' });
     return out.sort(function (a, b) { return a.rank - b.rank; });
   }
+  // A short "when" line for each Needs-you card: a live countdown for timed deadlines,
+  // otherwise the day it is due or how long it has been waiting.
+  function dayName(iso) { return new Date(iso + 'T00:00:00').toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }); }
+  function span(ms) {
+    var m = Math.round(Math.abs(ms) / 6e4), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60;
+    return d >= 2 ? d + ' days' : d === 1 ? '1 day ' + h + 'h' : h ? h + 'h ' + mm + 'm' : mm + ' min';
+  }
+  function since(i) {
+    var h = (i.history || []), first = h.length ? h[0].date : i.applied;
+    return first || '';
+  }
+  function clockFor(t) {
+    var i = t.i;
+    if (t.kind === 'backup') return null;
+    if (i.eventDate && daysUntil(i.eventDate) >= 0 && (t.kind === 'event' || t.kind === 'action')) {
+      if (i.eventTime) {
+        var ms = new Date(i.eventDate + 'T' + i.eventTime + ':00') - new Date();
+        return { hot: ms < 864e5, text: ms > 0 ? span(ms) + ' left' : 'Started ' + span(ms) + ' ago', sub: dayName(i.eventDate) + ' · ' + time12(i.eventTime) };
+      }
+      return { hot: daysUntil(i.eventDate) <= 1, text: when(daysUntil(i.eventDate)), sub: dayName(i.eventDate) };
+    }
+    if (t.kind === 'follow') return { hot: daysUntil(i.followUp) <= 0, text: daysUntil(i.followUp) < 0 ? 'Overdue ' + rel(i.followUp).replace(' ago', '') : 'Due ' + rel(i.followUp), sub: dayName(i.followUp) };
+    var s = since(i);
+    if (!s) return null;
+    var age = -daysUntil(s);
+    return { hot: false, text: (i.status === 'wishlist' ? 'Saved ' : 'Applied ') + rel(s), sub: age > 0 ? 'Waiting ' + age + (age === 1 ? ' day' : ' days') : dayName(s) };
+  }
+  function clockHtml(t) {
+    var c = clockFor(t);
+    return c ? '<div class="clock' + (c.hot ? ' hot' : '') + '"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.4"/><path d="M8 4.6V8l2.4 1.6"/></svg><b>' + esc(c.text) + '</b><span>' + esc(c.sub) + '</span></div>' : '';
+  }
   function renderTodo() {
     var everything = todoItems(), bk = everything.filter(function (t) { return t.kind === 'backup'; })[0];
     var all = everything.filter(function (t) { return t.kind !== 'backup'; }), list = state.showAllTodo ? all : all.slice(0, 4);
@@ -129,7 +160,7 @@
         else if (t.kind === 'backup') acts = '<button class="btn sm primary" data-export type="button">Back up now</button>';
         else if (t.kind === 'follow') acts = '<button class="btn sm" data-snooze="' + t.i.id + '" type="button">Followed up</button><button class="btn sm ghost" data-open="' + t.i.id + '" type="button">Details</button>';
         else acts = (url ? '<a class="btn sm primary" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">Join ↗</a>' : '') + '<button class="btn sm ghost" data-open="' + t.i.id + '" type="button">Details</button>';
-        return '<article class="task rise' + (t.rank <= 1 ? ' urgent' : '') + '" style="--c:' + t.c + ';--d:' + Math.min(n, 6) * 50 + 'ms"><span class="k">' + esc(t.k) + '</span><h4>' + esc(t.h) + '</h4>' + (t.p ? '<p>' + esc(t.p) + '</p>' : '') + '<div class="acts">' + acts + '</div></article>';
+        return '<article class="task rise' + (t.rank <= 1 ? ' urgent' : '') + '" style="--c:' + t.c + ';--d:' + Math.min(n, 6) * 50 + 'ms"><span class="k">' + esc(t.k) + '</span><h4>' + esc(t.h) + '</h4>' + (t.p ? '<p>' + esc(t.p) + '</p>' : '') + clockHtml(t) + '<div class="acts">' + acts + '</div></article>';
       }).join('') + '</div>' + bar;
   }
 
@@ -297,6 +328,13 @@
     if (state.view === 'upcoming') renderUpcoming(); else if (state.view === 'board') renderBoard(); else if (state.view === 'timeline') renderTimeline(); else renderList();
   }
   function render() { renderHero(); renderTodo(); renderInsights(); renderTabs(); renderBadge(); renderMain(); }
+  // Keep countdowns fresh: refresh only the time lines each minute, so nothing jumps or loses focus.
+  setInterval(function () {
+    var cards = document.querySelectorAll('#todo .task');
+    if (!cards.length) return;
+    var list = todoItems().filter(function (t) { return t.kind !== 'backup'; });
+    cards.forEach(function (el, n) { var old = el.querySelector('.clock'), t = list[n]; if (old && t) old.outerHTML = clockHtml(t); });
+  }, 60000);
 
   // ---------- Mutations ----------
   var toastTimer;
