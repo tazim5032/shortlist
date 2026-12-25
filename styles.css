@@ -337,3 +337,41 @@ fieldset.next legend{padding:0 6px;font-size:13px;font-weight:700;color:var(--ac
 }
 .backupbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;padding:10px 12px 10px 16px;border:1px dashed var(--line-2);border-radius:14px;font-size:14px;color:var(--muted)}
 .backupbar b{color:var(--ink)}
+
+/* ---------- v5: calmer screen, phone-first ---------- */
+.hello{min-height:0}
+.tools .search{min-width:0}
+.sort{flex:0 0 auto;max-width:46%}
+@media (max-width:760px){
+  .hero{gap:10px;padding:16px 0 8px}
+  .hello{padding:18px 18px 16px;border-radius:20px}
+  .hello h1{font-size:26px;margin-top:6px}
+  .nums{flex-wrap:nowrap;justify-content:space-between;gap:6px;padding-top:14px}
+  .num b{font-size:24px}
+  .num span{font-size:11px;gap:4px;margin-top:4px;white-space:nowrap}
+  .num .dot{display:none}
+  .goal{grid-template-columns:auto 1fr;justify-items:start;text-align:left;padding:12px 16px;gap:14px;border-radius:20px}
+  .ring{width:64px;height:64px}
+  .ring .in b{font-size:20px}
+  .ring .in small{font-size:10px}
+  .goal h3{font-size:14px}
+  .goal p{font-size:13px;margin-top:2px}
+  .goal .streak{display:inline-block;margin-top:4px}
+  .goal br{display:none}
+  .goal .set{margin:6px 0 0 10px}
+  .quick{display:none}
+  .todo-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;margin:0 -16px;padding:2px 16px 8px;scrollbar-width:none}
+  .todo-grid::-webkit-scrollbar{display:none}
+  .task{flex:0 0 84%;scroll-snap-align:start}
+  .backupbar{flex-wrap:wrap;font-size:13px}
+  .toolbar{margin:20px 0 10px;gap:10px}
+  .filters .tabs{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}
+  .filters .tabs::-webkit-scrollbar{display:none}
+}
+@media (max-width:760px){
+  .tools{min-width:0;width:100%;flex:1 1 100%}
+  .tools .search{flex:1 1 0;width:0;min-width:0}
+  .sort{padding:9px 10px}
+  .todo-grid{margin:0 -24px;padding:2px 24px 8px;scroll-padding:0 24px}
+  .when b{white-space:nowrap}
+}

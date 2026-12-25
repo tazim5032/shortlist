@@ -117,11 +117,11 @@
   }
   function renderTodo() {
     var everything = todoItems(), bk = everything.filter(function (t) { return t.kind === 'backup'; })[0];
-    var all = everything.filter(function (t) { return t.kind !== 'backup'; }), list = state.showAllTodo ? all : all.slice(0, 6);
+    var all = everything.filter(function (t) { return t.kind !== 'backup'; }), list = state.showAllTodo ? all : all.slice(0, 4);
     var bar = bk ? '<div class="backupbar"><span>💾 <b>' + esc(bk.h) + '.</b> Your jobs are saved only in this browser.</span><button class="btn sm primary" data-export type="button">Back up now</button></div>' : '';
     if (!all.length) { $('#todo').innerHTML = '<div class="sec-h"><h2>Needs you</h2></div><div class="allclear"><span>✅</span><span><b>Nothing waiting on you.</b> Follow-ups and interviews will show up here.</span></div>' + bar; return; }
     $('#todo').innerHTML = '<div class="sec-h"><h2>Needs you</h2><small>' + all.length + ' item' + (all.length > 1 ? 's' : '') + '</small>' +
-      (all.length > 6 ? '<button class="more" id="todo-more" type="button">' + (state.showAllTodo ? 'Show less' : 'Show all ' + all.length) + '</button>' : '') + '</div>' +
+      (all.length > 4 ? '<button class="more" id="todo-more" type="button">' + (state.showAllTodo ? 'Show less' : 'Show all ' + all.length) + '</button>' : '') + '</div>' +
       '<div class="todo-grid">' + list.map(function (t, n) {
         var url = safeUrl(t.kind === 'event' ? t.i.eventPlace : t.i.link), acts = '';
         if (t.kind === 'action') acts = '<button class="btn sm hot" data-done="' + t.i.id + '" type="button">✓ Done</button>' + (url ? '<a class="btn sm" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">Open ↗</a>' : '');
@@ -412,7 +412,7 @@
   $('#sort').value = state.sort;
   $('#sort').addEventListener('change', function (e) { state.sort = e.target.value; setPref('sort', state.sort); renderMain(); });
   $('#work').addEventListener('click', function (e) { var b = e.target.closest('[data-w]'); if (!b) return; state.work = b.dataset.w; this.querySelectorAll('[data-w]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); renderMain(); });
-  $('#fab').addEventListener('click', function () { $('#quick').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }); setTimeout(function () { $('#quick').elements.qlink.focus(); }, 350); });
+  $('#fab').addEventListener('click', function () { if (!$('#quick').offsetParent) { openForm(null); return; } $('#quick').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }); setTimeout(function () { $('#quick').elements.qlink.focus(); }, 350); });
   function doExport() {
     var blob = new Blob([JSON.stringify({ app: 'shortlist', version: 1, items: state.items }, null, 2)], { type: 'application/json' });
     var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'shortlist-' + todayISO() + '.json'; a.click();
