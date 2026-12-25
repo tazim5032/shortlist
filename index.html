@@ -4,47 +4,41 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shortlist · Job application tracker</title>
-<meta name="description" content="A calm, private job application tracker. Your data stays in your browser.">
-<meta name="theme-color" content="#F7F6F2">
+<meta name="description" content="A private job application tracker that tells you what to do next. Your data stays in your browser.">
+<meta name="theme-color" content="#F5F4EF">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2317211C'/%3E%3Cpath d='M18 33l9 9 19-20' stroke='%23C9E4D6' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem('shortlist.theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div class="bg" aria-hidden="true">
-  <svg class="rings r1" viewBox="0 0 400 400"><g fill="none" stroke="currentColor"><circle cx="200" cy="200" r="18" stroke-width="1.1" stroke-dasharray="none"/><circle cx="200" cy="200" r="31" stroke-width="0.6" stroke-dasharray="2 6"/><circle cx="200" cy="200" r="44" stroke-width="0.6" stroke-dasharray="none"/><circle cx="200" cy="200" r="57" stroke-width="1.1" stroke-dasharray="14 5"/><circle cx="200" cy="200" r="70" stroke-width="0.6" stroke-dasharray="none"/><circle cx="200" cy="200" r="83" stroke-width="0.6" stroke-dasharray="2 6"/><circle cx="200" cy="200" r="96" stroke-width="1.1" stroke-dasharray="none"/><circle cx="200" cy="200" r="109" stroke-width="0.6" stroke-dasharray="14 5"/><circle cx="200" cy="200" r="122" stroke-width="0.6" stroke-dasharray="none"/><circle cx="200" cy="200" r="135" stroke-width="1.1" stroke-dasharray="2 6"/><circle cx="200" cy="200" r="148" stroke-width="0.6" stroke-dasharray="none"/><circle cx="200" cy="200" r="161" stroke-width="0.6" stroke-dasharray="14 5"/><circle cx="200" cy="200" r="174" stroke-width="1.1" stroke-dasharray="none"/><circle cx="200" cy="200" r="187" stroke-width="0.6" stroke-dasharray="2 6"/></g></svg>
-  <svg class="rings r2" viewBox="0 0 400 400"><g fill="none" stroke="currentColor"><circle cx="200" cy="200" r="22" stroke-width="1" stroke-dasharray="none"/><circle cx="200" cy="200" r="38" stroke-width="0.6" stroke-dasharray="none"/><circle cx="200" cy="200" r="54" stroke-width="1" stroke-dasharray="3 7"/><circle cx="200" cy="200" r="70" stroke-width="0.6" stroke-dasharray="none"/><circle cx="200" cy="200" r="86" stroke-width="1" stroke-dasharray="none"/><circle cx="200" cy="200" r="102" stroke-width="0.6" stroke-dasharray="3 7"/><circle cx="200" cy="200" r="118" stroke-width="1" stroke-dasharray="none"/><circle cx="200" cy="200" r="134" stroke-width="0.6" stroke-dasharray="none"/><circle cx="200" cy="200" r="150" stroke-width="1" stroke-dasharray="3 7"/><circle cx="200" cy="200" r="166" stroke-width="0.6" stroke-dasharray="none"/><circle cx="200" cy="200" r="182" stroke-width="1" stroke-dasharray="none"/></g></svg>
-</div>
 <header class="top">
   <div class="wrap top-in">
     <a class="brand" href="#"><span class="mark" aria-hidden="true"></span>Shortlist</a>
     <div class="top-actions">
+      <button class="icon-btn" id="theme" type="button" aria-label="Switch light or dark theme" title="Light / dark"></button>
       <button class="btn ghost" id="export" type="button" title="Download your data as JSON">Export</button>
       <label class="btn ghost" title="Load data from a JSON export">Import<input id="import" type="file" accept="application/json" hidden></label>
-      <button class="btn primary" id="add" type="button">+ Add application</button>
+      <button class="btn primary" id="add" type="button">+ Add</button>
     </div>
   </div>
 </header>
 
 <main class="wrap">
-  <section class="intro">
-    <p class="eyebrow" id="today"></p>
-    <h1>Your job search, <em>in one calm place.</em></h1>
-    <p class="lede">Every application, its link and where it stands. Stored only in this browser.</p>
-  </section>
+  <section class="hero" id="hero" aria-label="Overview"></section>
 
-  <a class="nextup" id="nextup" href="#applications" hidden></a>
-  <section class="stats" id="stats" aria-label="Summary"></section>
-  <section class="pipeline" id="pipeline" aria-label="Pipeline"></section>
+  <section class="todo" id="todo" aria-label="Needs you"></section>
+
+  <section class="insights" id="insights" aria-label="Progress"></section>
 
   <section class="toolbar" aria-label="Filters" id="applications">
     <div class="views" role="tablist" aria-label="View">
       <button class="view" data-v="list" role="tab">List</button><button class="view" data-v="board" role="tab">Board</button><button class="view" data-v="timeline" role="tab">Timeline</button><button class="view" data-v="upcoming" role="tab">Upcoming<span class="badge" id="up-badge" hidden></span></button>
       <span class="view-ink" aria-hidden="true"></span>
     </div>
-    <input class="search" id="search" type="search" placeholder="Search company, role, location…" aria-label="Search applications">
+    <input class="search" id="search" type="search" placeholder="Search company, role, notes…" aria-label="Search applications">
   </section>
   <div class="tabs" id="tabs" role="tablist"></div>
 
@@ -56,7 +50,7 @@
 </main>
 
 <footer class="foot wrap">
-  <span>Shortlist keeps your data on this device. Export regularly to keep a backup.</span>
+  <span>Shortlist keeps your data on this device only. Export now and then to keep a backup.</span>
 </footer>
 
 <dialog id="dlg">
@@ -74,8 +68,9 @@
       </label>
       <label>Salary<input name="salary" maxlength="80" placeholder="৳80k–120k / month"></label>
       <label>Follow up on<input name="followUp" type="date"></label>
+      <label class="full action-field">Your next action <span class="opt">shows in "Needs you" until you mark it done</span><input name="nextAction" maxlength="160" placeholder="Take the AI interview, upload CV, reply to recruiter…"></label>
       <fieldset class="full next">
-        <legend>Next step: exam or interview</legend>
+        <legend>Exam or interview</legend>
         <label>Type<select name="eventType"><option value="">None</option><option>Written exam</option><option>MCQ test</option><option>Interview</option><option>Viva</option><option>Assessment</option><option>Other</option></select></label>
         <label>Date<input name="eventDate" type="date"></label>
         <label>Time<input name="eventTime" type="time"></label>
@@ -91,6 +86,8 @@
     </div>
   </form>
 </dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="app.js"></script>
 </body>
