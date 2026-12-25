@@ -77,7 +77,7 @@
   function renderHero() {
     var c = count(), tasks = todoItems().filter(function (t) { return t.kind !== 'backup'; }), ws = weekStart();
     var week = appliedDates().filter(function (d) { return d >= ws; }).length;
-    var hr = new Date().getHours(), greet = hr < 12 ? 'Good morning.' : hr < 17 ? 'Good afternoon.' : 'Good evening.';
+    var hr = new Date().getHours(), greet = hr < 5 ? 'Working late?' : hr < 12 ? 'Good morning.' : hr < 17 ? 'Good afternoon.' : hr < 22 ? 'Good evening.' : 'Late night?';
     var line = tasks.length ? '<em>' + tasks.length + ' thing' + (tasks.length > 1 ? 's' : '') + '</em> need you.' : 'You are <em>all caught up.</em>';
     var pct = Math.min(1, week / state.goal), C = 2 * Math.PI * 54, st = streak();
     $('#hero').innerHTML =
@@ -97,15 +97,19 @@
   // ---------- Needs you ----------
   function todoItems() {
     var t = todayISO(), out = [];
+    // One card per job: the most pressing thing for that job, with any upcoming date shown on it.
     state.items.forEach(function (i) {
-      if (i.eventDate && daysUntil(i.eventDate) >= 0 && daysUntil(i.eventDate) <= 7)
-        out.push({ i: i, kind: 'event', rank: daysUntil(i.eventDate), c: 'var(--s-interview)', k: (i.eventType || 'Event') + ' · ' + when(daysUntil(i.eventDate)), h: i.role + ' at ' + i.company, p: [i.eventTime ? time12(i.eventTime) : '', i.eventPlace || ''].filter(Boolean).join(' · ') });
+      var job = i.role + ' · ' + i.company;
+      var hasEv = i.eventDate && daysUntil(i.eventDate) >= 0 && daysUntil(i.eventDate) <= 7;
+      var evLabel = hasEv ? (i.eventType || 'Event') + ' · ' + when(daysUntil(i.eventDate)) + (i.eventTime ? ' ' + time12(i.eventTime) : '') : '';
       if (i.nextAction && ACTIVE.indexOf(i.status) > -1)
-        out.push({ i: i, kind: 'action', rank: 1, c: 'var(--hot)', k: 'Your move', h: i.nextAction, p: i.role + ' · ' + i.company });
-      if (i.followUp && ['applied', 'interview'].indexOf(i.status) > -1 && daysUntil(i.followUp) <= 2)
-        out.push({ i: i, kind: 'follow', rank: 2 + daysUntil(i.followUp), c: 'var(--s-applied)', k: 'Follow up · ' + rel(i.followUp), h: i.role + ' at ' + i.company, p: i.applied ? 'Applied ' + fmt(i.applied) : '' });
-      if (i.status === 'wishlist' && !i.nextAction)
-        out.push({ i: i, kind: 'apply', rank: 5, c: 'var(--s-wish)', k: 'Apply', h: i.role, p: i.company + (i.location ? ' · ' + i.location : '') });
+        out.push({ i: i, kind: 'action', rank: hasEv ? Math.min(1, daysUntil(i.eventDate)) : 1, c: 'var(--hot)', k: hasEv ? evLabel : 'Your move', h: i.nextAction, p: job });
+      else if (hasEv)
+        out.push({ i: i, kind: 'event', rank: daysUntil(i.eventDate), c: 'var(--s-interview)', k: evLabel, h: (i.eventType || 'Event') + (i.eventTime ? ' at ' + time12(i.eventTime) : ''), p: job + (i.eventPlace && !safeUrl(i.eventPlace) ? ' · ' + i.eventPlace : '') });
+      else if (i.followUp && ['applied', 'interview'].indexOf(i.status) > -1 && daysUntil(i.followUp) <= 2)
+        out.push({ i: i, kind: 'follow', rank: 2 + daysUntil(i.followUp), c: 'var(--s-applied)', k: 'Follow up · ' + rel(i.followUp), h: 'Send a short follow-up', p: job + (i.applied ? ' · applied ' + fmt(i.applied) : '') });
+      else if (i.status === 'wishlist')
+        out.push({ i: i, kind: 'apply', rank: 5, c: 'var(--s-wish)', k: 'To apply', h: i.role, p: i.company + (i.location ? ' · ' + i.location : '') });
     });
     var le = pref('lastExport', ''), stale = !le || -daysUntil(le) >= 7;
     if (state.items.length >= 3 && stale) out.push({ i: { id: '_backup' }, kind: 'backup', rank: 6, c: 'var(--accent)', k: 'Backup', h: le ? 'Last backup ' + rel(le) : 'You have never backed up', p: 'Your data lives only in this browser. Export a copy so you never lose it.' });
