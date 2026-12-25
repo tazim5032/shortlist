@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shortlist · Job application tracker</title>
+<meta name="description" content="A calm, private job application tracker. Your data stays in your browser.">
+<meta name="theme-color" content="#F7F6F2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2317211C'/%3E%3Cpath d='M18 33l9 9 19-20' stroke='%23C9E4D6' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+  <svg class="rings r1" viewBox="0 0 400 400"><g fill="none" stroke="currentColor"><circle cx="200" cy="200" r="18" stroke-width="1.1" stroke-dasharray="none"/><circle cx="200" cy="200" r="31" stroke-width="0.6" stroke-dasharray="2 6"/><circle cx="200" cy="200" r="44" stroke-width="0.6" stroke-dasharray="none"/><circle cx="200" cy="200" r="57" stroke-width="1.1" stroke-dasharray="14 5"/><circle cx="200" cy="200" r="70" stroke-width="0.6" stroke-dasharray="none"/><circle cx="200" cy="200" r="83" stroke-width="0.6" stroke-dasharray="2 6"/><circle cx="200" cy="200" r="96" stroke-width="1.1" stroke-dasharray="none"/><circle cx="200" cy="200" r="109" stroke-width="0.6" stroke-dasharray="14 5"/><circle cx="200" cy="200" r="122" stroke-width="0.6" stroke-dasharray="none"/><circle cx="200" cy="200" r="135" stroke-width="1.1" stroke-dasharray="2 6"/><circle cx="200" cy="200" r="148" stroke-width="0.6" stroke-dasharray="none"/><circle cx="200" cy="200" r="161" stroke-width="0.6" stroke-dasharray="14 5"/><circle cx="200" cy="200" r="174" stroke-width="1.1" stroke-dasharray="none"/><circle cx="200" cy="200" r="187" stroke-width="0.6" stroke-dasharray="2 6"/></g></svg>
+  <svg class="rings r2" viewBox="0 0 400 400"><g fill="none" stroke="currentColor"><circle cx="200" cy="200" r="22" stroke-width="1" stroke-dasharray="none"/><circle cx="200" cy="200" r="38" stroke-width="0.6" stroke-dasharray="none"/><circle cx="200" cy="200" r="54" stroke-width="1" stroke-dasharray="3 7"/><circle cx="200" cy="200" r="70" stroke-width="0.6" stroke-dasharray="none"/><circle cx="200" cy="200" r="86" stroke-width="1" stroke-dasharray="none"/><circle cx="200" cy="200" r="102" stroke-width="0.6" stroke-dasharray="3 7"/><circle cx="200" cy="200" r="118" stroke-width="1" stroke-dasharray="none"/><circle cx="200" cy="200" r="134" stroke-width="0.6" stroke-dasharray="none"/><circle cx="200" cy="200" r="150" stroke-width="1" stroke-dasharray="3 7"/><circle cx="200" cy="200" r="166" stroke-width="0.6" stroke-dasharray="none"/><circle cx="200" cy="200" r="182" stroke-width="1" stroke-dasharray="none"/></g></svg>
+</div>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#"><span class="mark" aria-hidden="true"></span>Shortlist</a>
+    <div class="top-actions">
+      <button class="btn ghost" id="export" type="button" title="Download your data as JSON">Export</button>
+      <label class="btn ghost" title="Load data from a JSON export">Import<input id="import" type="file" accept="application/json" hidden></label>
+      <button class="btn primary" id="add" type="button">+ Add application</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <p class="eyebrow" id="today"></p>
+    <h1>Your job search, <em>in one calm place.</em></h1>
+    <p class="lede">Every application, its link and where it stands. Stored only in this browser.</p>
+  </section>
+
+  <a class="nextup" id="nextup" href="#applications" hidden></a>
+  <section class="stats" id="stats" aria-label="Summary"></section>
+  <section class="pipeline" id="pipeline" aria-label="Pipeline"></section>
+
+  <section class="toolbar" aria-label="Filters" id="applications">
+    <div class="views" role="tablist" aria-label="View">
+      <button class="view" data-v="list" role="tab">List</button><button class="view" data-v="board" role="tab">Board</button><button class="view" data-v="timeline" role="tab">Timeline</button><button class="view" data-v="upcoming" role="tab">Upcoming<span class="badge" id="up-badge" hidden></span></button>
+      <span class="view-ink" aria-hidden="true"></span>
+    </div>
+    <input class="search" id="search" type="search" placeholder="Search company, role, location…" aria-label="Search applications">
+  </section>
+  <div class="tabs" id="tabs" role="tablist"></div>
+
+  <section class="list" id="list" aria-live="polite"></section>
+  <section class="board" id="board" hidden></section>
+  <section class="timeline" id="timeline" hidden></section>
+  <section class="upcoming" id="upcoming" hidden></section>
+  <p class="empty" id="empty" hidden>Nothing here yet. Add your first application.</p>
+</main>
+
+<footer class="foot wrap">
+  <span>Shortlist keeps your data on this device. Export regularly to keep a backup.</span>
+</footer>
+
+<dialog id="dlg">
+  <form method="dialog" id="form" class="form">
+    <h2 id="dlg-title">Add application</h2>
+    <div class="grid">
+      <label>Company<input name="company" required maxlength="120"></label>
+      <label>Role<input name="role" required maxlength="160"></label>
+      <label>Location<input name="location" maxlength="120" placeholder="Dhaka · On-site"></label>
+      <label>Source<input name="source" maxlength="60" placeholder="LinkedIn, Bdjobs, referral…"></label>
+      <label class="full">Job circular link<input name="link" type="url" placeholder="https://"></label>
+      <label>Date applied<input name="applied" type="date"></label>
+      <label>Status
+        <select name="status" id="status-select"></select>
+      </label>
+      <label>Salary<input name="salary" maxlength="80" placeholder="৳80k–120k / month"></label>
+      <label>Follow up on<input name="followUp" type="date"></label>
+      <fieldset class="full next">
+        <legend>Next step: exam or interview</legend>
+        <label>Type<select name="eventType"><option value="">None</option><option>Written exam</option><option>MCQ test</option><option>Interview</option><option>Viva</option><option>Assessment</option><option>Other</option></select></label>
+        <label>Date<input name="eventDate" type="date"></label>
+        <label>Time<input name="eventTime" type="time"></label>
+        <label>Place or link<input name="eventPlace" maxlength="200" placeholder="Venue, Zoom link…"></label>
+      </fieldset>
+      <label class="full">Notes<textarea name="notes" rows="3" maxlength="2000"></textarea></label>
+    </div>
+    <div class="form-actions">
+      <button class="btn danger" id="del" type="button" hidden>Delete</button>
+      <span class="spacer"></span>
+      <button class="btn ghost" value="cancel" formnovalidate>Cancel</button>
+      <button class="btn primary" id="save" value="save">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
